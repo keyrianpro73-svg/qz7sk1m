@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QZ7SK1M // V.0.5</title>
+    <style>
+        /* Reset brut sans fioritures */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            border-radius: 0 !important;
+        }
+
+        body {
+            background-color: #f0f0ec;
+            /* Grille de fond discrète façon papier millimétré / maquette */
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #111111;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        /* Conteneur principal façon cadre de chantier */
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background-color: #f7f7f4;
+            border: 2px dashed #444444;
+            box-shadow: 4px 4px 0 #111111;
+            padding: 28px 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* Repères d'alignement bruts aux coins */
+        .container::before,
+        .container::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #111111;
+            pointer-events: none;
+        }
+
+        .container::before {
+            top: -6px;
+            left: -6px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .container::after {
+            bottom: -6px;
+            right: -6px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* En-tête minimaliste : uniquement QZ7SK1M et V.0.5 */
+        header {
+            border-bottom: 1px dashed #666666;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .site-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: #000000;
+        }
+
+        .site-version {
+            font-size: 13px;
+            color: #555555;
+            border: 1px solid #666666;
+            padding: 1px 6px;
+            background-color: #ededeb;
+        }
+
+        /* Panneaux filaires */
+        .panel {
+            border: 1px dashed #666666;
+            padding: 18px;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        .panel-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #444444;
+            margin-bottom: 12px;
+            display: block;
+            background-color: #f7f7f4;
+            width: fit-content;
+            padding: 0 4px;
+            margin-top: -26px;
+            border: 1px solid #999999;
+        }
+
+        /* Champ code de synchronisation SKXXXX */
+        .sync-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 6px;
+        }
+
+        .sync-input {
+            background-color: #f0f0ec;
+            border: 2px solid #111111;
+            color: #000000;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            padding: 8px 12px;
+            width: 165px;
+            text-transform: uppercase;
+            text-align: center;
+            outline: none;
+            box-shadow: 2px 2px 0 #888888;
+        }
+
+        .sync-input::placeholder {
+            color: #888888;
+            letter-spacing: 0.16em;
+        }
+
+        .sync-input:focus {
+            background-color: #ffffff;
+            border-style: solid;
+            box-shadow: 3px 3px 0 #000000;
+        }
+
+        .sync-state {
+            font-size: 12px;
+            color: #333333;
+            border-left: 2px dashed #666666;
+            padding-left: 10px;
+            min-height: 18px;
+        }
+
+        .sync-state.active {
+            color: #000000;
+            font-weight: 700;
+            border-left-style: solid;
+            border-left-color: #000000;
+        }
+
+        /* Grille des deux modules */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 520px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .module-card {
+            background-color: #f4f4f1;
+            border: 1px dashed #333333;
+            box-shadow: 3px 3px 0 #111111;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            font-family: "Courier New", Courier, monospace;
+            color: #111111;
+            width: 100%;
+        }
+
+        /* Hover brutal par inversion de couleurs, sans transition fluide */
+        .module-card:hover {
+            background-color: #111111;
+            color: #f7f7f4;
+            border-style: solid;
+            border-color: #111111;
+            box-shadow: 5px 5px 0 #666666;
+        }
+
+        .module-card:active {
+            box-shadow: 1px 1px 0 #111111;
+            transform: translate(2px, 2px);
+        }
+
+        /* Cadre filaire placeholder façon image wireframe */
+        .wireframe-icon {
+            width: 56px;
+            height: 56px;
+            margin-bottom: 14px;
+            border: 1px dashed currentColor;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .wireframe-icon svg {
+            width: 100%;
+            height: 100%;
+            stroke: currentColor;
+            stroke-width: 1;
+        }
+
+        .wireframe-tag {
+            position: absolute;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: #f4f4f1;
+            color: #111111;
+            padding: 0 3px;
+            border: 1px solid #111111;
+        }
+
+        .module-card:hover .wireframe-tag {
+            background-color: #111111;
+            color: #f7f7f4;
+            border-color: #f7f7f4;
+        }
+
+        .module-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .module-action {
+            font-size: 12px;
+            text-transform: lowercase;
+            border: 1px solid currentColor;
+            padding: 2px 12px;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="container">
+        <!-- En-tête : uniquement le nom du site et la version -->
+        <header>
+            <h1 class="site-title">QZ7SK1M</h1>
+            <span class="site-version">V.0.5</span>
+        </header>
+
+        <!-- Code de synchronisation (facultatif) -->
+        <section class="panel" aria-label="Code de synchronisation">
+            <label for="sync-code" class="panel-label">code_sync [vide = mode local]</label>
+            <div class="sync-row">
+                <input
+                    type="text"
+                    id="sync-code"
+                    class="sync-input"
+                    maxlength="6"
+                    placeholder="SKXXXX"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <div id="sync-state" class="sync-state">[ SKXXXX ]</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button type="button" id="new-session" style="font:inherit;color:inherit;background:none;border:1px solid;padding:8px 12px;cursor:pointer">créer une session</button>
+                <button type="button" id="find-session" style="font:inherit;color:inherit;background:none;border:1px solid;padding:8px 12px;cursor:pointer">récupérer la session</button>
+            </div>
+            </div>
+        </section>
+
+        <!-- Tuiles d'accès Sirius V.0.5 et Connect V.0.5 -->
+        <section class="panel" aria-label="Modules">
+            <span class="panel-label">modules</span>
+            <div class="modules-grid">
+
+                <!-- Sirius V.0.5 -->
+                <button type="button" class="module-card" data-module="Sirius V.0.5">
+                    <div class="wireframe-icon" aria-hidden="true">
+                        <svg viewBox="0 0 56 56" fill="none">
+                            <line x1="0" y1="0" x2="56" y2="56"/>
+                            <line x1="56" y1="0" x2="0" y2="56"/>
+                        </svg>
+                        <span class="wireframe-tag">S</span>
+                    </div>
+                    <span class="module-name">Sirius V.0.5</span>
+                    <span class="module-action">accéder</span>
+                </button>
+
+                <!-- Connect V.0.5 -->
+                <button type="button" class="module-card" data-module="Connect V.0.5">
+                    <div class="wireframe-icon" aria-hidden="true">
+                        <svg viewBox="0 0 56 56" fill="none">
+                            <line x1="0" y1="0" x2="56" y2="56"/>
+                            <line x1="56" y1="0" x2="0" y2="56"/>
+                        </svg>
+                        <span class="wireframe-tag">C</span>
+                    </div>
+                    <span class="module-name">Connect V.0.5</span>
+                    <span class="module-action">accéder</span>
+                </button>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+    (function () {
+        const input = document.getElementById('sync-code'), out = document.getElementById('sync-state');
+        const say = (t, ok) => { out.className = 'sync-state' + (ok ? ' active' : ''); out.textContent = t; };
+        // Change d'espace : on vide les caches pour ne jamais mélanger deux sessions
+        function use(code) {
+            if ((localStorage.getItem('snck_db_id') || '') !== code)
+                ['snck_sillons', 'snck_perturbations', 'snck_session', 'snck_api_endpoint', 'snck_connect_cache_sillons'].forEach(k => localStorage.removeItem(k));
+            code ? localStorage.setItem('snck_db_id', code) : localStorage.removeItem('snck_db_id');
+        }
+        async function post(path) {
+            const r = await fetch('/api/session/' + path, { method: 'POST' });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.error || 'Erreur ' + r.status);
+            return d;
+        }
+        async function join() {
+            const code = input.value;
+            if (code && !/^SK[A-Z0-9]{4}$/.test(code)) throw new Error('Format attendu : SKXXXX');
+            if (code) await post(code + '/connect');
+            use(code);
+            say(code ? '[ OK : ' + code + ' ]' : '[ mode local ]', true);
+        }
+        const run = f => f().catch(e => say('[ ' + e.message + ' ]'));
+        input.value = localStorage.getItem('snck_db_id') || '';
+        if (!/^SK[A-Z0-9]{4}$/.test(input.value)) input.value = '';
+        if (input.value) say('[ ' + input.value + ' ]', true);
+        input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); say('[ ' + (input.value || 'SKXXXX') + ' ]'); });
+        document.getElementById('new-session').onclick = () => run(async () => { const d = await post('create'); input.value = d.code; await join(); say('[ note ton code : ' + d.code + ' ]', true); });
+        document.getElementById('find-session').onclick = () => run(join);
+        document.querySelectorAll('.module-card').forEach(b => b.onclick = () => run(async () => {
+            await join();
+            location.href = b.dataset.module.startsWith('Sirius') ? '/sirius/' : '/connect/';
+        }));
+    })();
+    </script>
+</body>
+</html>
