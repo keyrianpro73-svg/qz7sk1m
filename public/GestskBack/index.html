@@ -1,0 +1,38 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GestskBack</title>
+<style>:root{color-scheme:light dark}body{font:15px ui-monospace,monospace;max-width:760px;margin:auto;padding:16px}input,button,select,textarea{font:inherit;padding:8px;margin:3px 0}textarea{width:100%;box-sizing:border-box}article{border:1px solid;padding:10px;margin:8px 0}[hidden]{display:none}</style></head><body>
+<h1>GestskBack</h1><p id="msg" role="status"></p>
+<form id="login"><input id="u" placeholder="Identifiant" autocomplete="username" required> <input id="p" type="password" placeholder="Mot de passe" required> <button>Se connecter</button></form>
+<main id="app" hidden><p id="stats"></p><button id="new">Créer un code</button> <button id="refresh">Actualiser</button> <button id="save">Sauvegarder</button> <label>Restaurer <input id="file" type="file" accept=".json"></label> <button id="out">Déconnexion</button><div id="list"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,method='GET',body){
+  const r=await fetch('/api/GestskBack/'+path,{method,body:body&&JSON.stringify(body)}),d=await r.json();
+  if(!r.ok){if(r.status===401){$('app').hidden=true;$('login').hidden=false}throw new Error(d.error)}
+  return d}
+const run=f=>async e=>{e?.preventDefault();$('msg').textContent='';try{await f()}catch(x){$('msg').textContent=x.message}};
+const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+const date=d=>new Date(d).toLocaleString('fr-FR');
+async function show(){
+  const [s,{codes}]=await Promise.all([api('statistics'),api('codes')]);
+  $('login').hidden=true;$('app').hidden=false;
+  $('stats').textContent=`${s.sessions} sessions, ${s.sillonsCrees} sillons créés, ${s.sillonsJoues} joués`;
+  $('list').replaceChildren();
+  for(const c of codes){
+    const a=el('article','',$('list'));
+    el('strong',c.code+' '+c.nom,a);
+    el('p',`${c.etat}. Créé le ${date(c.createdAt)}. Vu le ${date(c.lastSeen)}. Sillons : ${c.sillonsCrees} créés, ${c.sillonsJoues} joués.`,a);
+    el('button','Détails / modifier',a).onclick=run(async()=>{
+      const d=await api('codes/'+c.code),box=el('div','',a);
+      const t=el('textarea','',box);t.rows=14;t.value=JSON.stringify({nom:d.nom,note:d.note,etat:d.etat,data:d.data},null,2);
+      el('button','Enregistrer',box).onclick=run(async()=>{const v=JSON.parse(t.value);if(JSON.stringify(v.data)===JSON.stringify(d.data))delete v.data;await api('codes/'+c.code,'PATCH',v);await show()});
+    });
+    el('button','Supprimer',a).onclick=run(async()=>{if(!confirm('Supprimer définitivement '+c.code+' ?'))return;await api(`codes/${c.code}?confirm=${c.code}`,'DELETE');await show()});
+  }}
+$('login').onsubmit=run(async()=>{await api('auth','POST',{user:$('u').value,password:$('p').value});$('p').value='';await show()});
+$('new').onclick=run(async()=>{await api('codes','POST',{});await show()});
+$('refresh').onclick=run(show);
+$('out').onclick=run(async()=>{await api('logout','POST');location.reload()});
+$('save').onclick=run(async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await api('export'))]));a.download='sauvegarde-qz7sk1m.json';a.click()});
+$('file').onchange=run(async()=>{const d=JSON.parse(await $('file').files[0].text());if(confirm('Écraser les sessions portant les mêmes codes ?')){await api('restore','POST',d);await show()}$('file').value=''});
+run(show)().then(()=>{if($('app').hidden)$('msg').textContent=''});
+</script></body></html>
